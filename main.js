@@ -12,12 +12,14 @@ year.textContent = new Date().getFullYear();
 
 const list = document.querySelector(".skill-list");
 
+let selectedTag = "ALL";
+
 
 const projects = [
     {
         title: "Text Based Game",
         desc: "school project where 3 classmates and I created a text based game using java. We implemented the model view controller design philosophy to reduce coupling and increase cohesion",
-        tags: ["java", "MySQL"],
+        tags: ["Java", "MySQL"],
         url: "https://github.com/Jbatl1/Cobra-Fall2025-Final"
     },
     {
@@ -27,6 +29,7 @@ const projects = [
     }
 ];
 
+ const filterTags = ["ALL", ...projects.flatMap(project => project.tags)];
 
 function addSkill(skill, stillLearning){
     const item = document.createElement("li");
@@ -61,7 +64,8 @@ addToggle(".skill-list");
 
 const skills = [
     {name: "Git", learning: false},
-    {name: "React", learning: true}
+    {name: "React", learning: true},
+    {name: "JavaScript", learning: false}
 ];
 
 skills.forEach((skill) => {
@@ -100,10 +104,37 @@ function createProjectCard(project){
 
 }
 
-const projectList = document.querySelector(".project-list");
+function filterByTag(tag) {
+    selectedTag = tag;
+    console.log(tag);
+    render();
+}
 
-const cards = projects.map((project) => createProjectCard(project));
-projectList.append(...cards);
+const divElement = document.querySelector(".filter-list");
+const buttons = filterTags.map((tag) => {
+    const button = document.createElement("button");
+    button.textContent = tag;
+    button.addEventListener("click", () => filterByTag(tag));
+    return button;
+});
+divElement.append(...buttons);
+
+
+const projectList = document.querySelector(".project-list");
+function render(){
+    const projectsText = document.querySelector(".project-text");
+    const cards = selectedTag === "ALL" ? projects.map((project) => createProjectCard(project)) :
+        projects.filter((project) => project.tags.includes(selectedTag)).map((project) => createProjectCard(project));
+    projectList.replaceChildren(...cards);
+
+    buttons.forEach((button) => {
+        const isSelected = button.textContent === selectedTag;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute("aria-pressed", isSelected);
+    });
+    projectsText.textContent = `Showing ${cards.length} of ${projects.length} projects`;
+}
+render();
 
 function createListItem(tagName) {
     const listItem = document.createElement("li");
